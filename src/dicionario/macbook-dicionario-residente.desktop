@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Dicionário (residente)
+Exec=macbook-dicionario --residente
+NoDisplay=true
+X-KDE-autostart-phase=2

@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Dicionário: pede ao residente o balão do Consultar (--consultar) ou a janela; sem residente, sobe o app.
+
+Fica de propósito só com a biblioteca padrão: com o residente no ar, o ⌃⌘D responde em poucos milissegundos.
+"""
+import json
+import os
+import socket
+import sys
+
+PASTA = os.environ.get('MACBOOK_DICIONARIO_LIB') or '/usr/local/share/pomar/dicionario'
+
+
+def main():
+    args = sys.argv[1:]
+    if not any(a in args for a in ('--residente', '--version', '--indexar')):
+        livres = [a for a in args if not a.startswith('--')]
+        pedido = {'cmd': 'consultar' if '--consultar' in args else 'janela', 'texto': ' '.join(livres)}
+        sock = os.path.join(os.environ.get('XDG_RUNTIME_DIR') or '/tmp', f'macbook-dicionario-{os.getuid()}.sock')
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+                s.settimeout(0.5)
+                s.connect(sock)
+                s.sendall(json.dumps(pedido).encode() + b'\n')
+            return
+        except OSError:
+            pass
+    app = os.path.join(PASTA, 'dicionario.py')
+    if not os.path.isfile(app):
+        app = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'dicionario.py')
+    os.execv(sys.executable, [sys.executable, app] + args)
+
+
+if __name__ == '__main__':
+    main()

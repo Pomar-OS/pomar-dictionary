@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Dicionário
+Name[en]=Dictionary
+GenericName=Dicionário
+Comment=Definições, sinônimos e traduções, sem internet
+Comment[en]=Definitions, synonyms and translations, offline
+Exec=macbook-dicionario %u
+Icon=accessories-dictionary
+Terminal=false
+Categories=Office;Dictionary;Qt;
+Keywords=dicionário;dictionary;sinônimos;tesauro;thesaurus;tradução;inglês;wordnet;consultar;
+StartupWMClass=macbook-dicionario
+Actions=consultar;
+
+[Desktop Action consultar]
+Name=Consultar o Texto Escolhido
+Exec=macbook-dicionario --consultar
