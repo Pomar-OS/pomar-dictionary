@@ -10,7 +10,7 @@ O Dicionário do macOS, feito aqui em PyQt5: definições, sinônimos e traduç�
 | `dicionario.py` | a janela, o balão do Consultar, o residente (socket + atalho global) |
 | `fontes.py` | leitura dos dicionários (dictd `.index` + `.dict.dz`, MyThes `.idx`/`.dat`), índice SQLite, ranking das sugestões e formatação dos verbetes |
 | `macbook-dicionario` | lançador leve (só biblioteca padrão): fala com o residente pelo socket; sem residente, abre o app |
-| `macbook-dicionario.desktop` | entrada na Colheita (Dicionário / Dictionary) |
+| `macbook-dicionario.desktop` | entrada nos Apps (Dicionário / Dictionary) |
 | `macbook-dicionario-residente.desktop` | início automático do residente |
 | `instalar.sh` | instala tudo (root; `instalar.sh [usuário]`, `--remover`) |
 | `teste_dicionario.py` | testes sem tela, com dicionários pequenos gerados na hora |

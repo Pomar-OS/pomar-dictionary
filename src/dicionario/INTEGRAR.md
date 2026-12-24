@@ -38,9 +38,9 @@ Testado na VM com uma cópia temporária do `/etc/keyd/default.conf` (restaurada
 residente abriu o balão. Ctrl+Meta+D não colide com nada no kglobalshortcutsrc (Meta+D, Mostrar Área de Trabalho,
 é outro).
 
-## 3. Dock e Colheita
+## 3. Dock e Apps
 
-Nada muda na Dock (o Mac não põe o Dicionário lá). Na Colheita (`macos/launchpad.py`) ele entra sozinho, em
+Nada muda na Dock (o Mac não põe o Dicionário lá). Nos Apps (`macos/launchpad.py`) ele entra sozinho, em
 ordem alfabética (categorias `Office;Dictionary`, fora de `CATS_OUTROS`). Nenhuma mudança necessária.
 
 ## 4. Testes (85-testes.sh)
