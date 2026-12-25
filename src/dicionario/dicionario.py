@@ -442,7 +442,7 @@ class Dicionario(QMainWindow):
         acao(m, 'Nova Janela', 'Ctrl+N', lambda: nova_janela(self.dic))
         acao(m, 'Fechar', 'Ctrl+W', self.close)
         m = b.addMenu('Editar')
-        acao(m, 'Copiar', 'Ctrl+C', self.copiar)
+        acao(m, 'Copiar', ['Ctrl+C', 'Ctrl+Insert'], self.copiar)
         acao(m, 'Selecionar Tudo', 'Ctrl+A', lambda: self.texto.selectAll())
         m.addSeparator()
         acao(m, 'Buscar', ['Ctrl+F', 'Ctrl+L'], lambda: (self.busca.setFocus(), self.busca.selectAll()))
@@ -873,6 +873,17 @@ def enviar_a_janela_aberta(palavra):
         return False
 
 
+def residente_no_ar():
+    import socket
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(0.3)
+            s.connect(caminho_socket())
+        return True
+    except OSError:
+        return False
+
+
 class Servidor:
     """Atende o lançador: {"cmd": "consultar"|"janela", "texto": ...}."""
 
@@ -939,6 +950,13 @@ class Atalho(QObject):
         from PyQt5.QtDBus import QDBusConnection
         self.bus = bus or QDBusConnection.sessionBus()
         self.ok = False
+        self._caminho = None
+        # o kglobalaccel esquece quem está presente ao reiniciar (instalação, troca de atalhos): o componente fica
+        # inativo e a tecla não chega mais. Como os apps do KDE, registra de novo quando ele volta ao barramento.
+        from PyQt5.QtDBus import QDBusServiceWatcher
+        self.vigia = QDBusServiceWatcher('org.kde.kglobalaccel', self.bus,
+                                         QDBusServiceWatcher.WatchForRegistration, self)
+        self.vigia.serviceRegistered.connect(lambda _n: QTimer.singleShot(300, self.registrar))
 
     def ident(self):
         return [self.COMPONENTE, self.ACAO, NOME, 'Consultar']
@@ -969,8 +987,10 @@ class Atalho(QObject):
             return False
         caminho = r.arguments()[0]
         caminho = caminho.path() if hasattr(caminho, 'path') else str(caminho)
-        self.ok = self.bus.connect('org.kde.kglobalaccel', caminho, 'org.kde.kglobalaccel.Component',
-                                   'globalShortcutPressed', self._apertou)
+        if caminho != self._caminho:          # liga o sinal uma vez só (o caminho não muda ao registrar de novo)
+            self.ok = self.bus.connect('org.kde.kglobalaccel', caminho, 'org.kde.kglobalaccel.Component',
+                                       'globalShortcutPressed', self._apertou)
+            self._caminho = caminho if self.ok else None
         return self.ok
 
     @pyqtSlot(str, str, 'qlonglong')
@@ -1016,10 +1036,12 @@ def main():
             macmenu.instalar(app)
         except ImportError:
             pass
+        if residente_no_ar():
+            return 0                          # já há um residente: não rouba o socket dele (seriam dois ⌃⌘D)
         dic = F.Dicionario()
         srv = servir(app, dic)
         if not srv.ok:
-            return 0                          # já há um residente
+            return 0
         atalho = Atalho()
         atalho.acionado.connect(lambda: srv.atender({'cmd': 'consultar'}))
         if not atalho.registrar():

@@ -384,6 +384,9 @@ def main():
         from PyQt5.QtDBus import QDBusConnection
         x = D.Atalho(QDBusConnection('nenhum'))         # sem barramento: não registra e não quebra
         assert x.registrar() is False
+        # registra de novo quando o kglobalaccel reinicia (senão o componente fica inativo e ⌃⌘D não chega)
+        assert list(x.vigia.watchedServices()) == ['org.kde.kglobalaccel']
+        assert D.residente_no_ar() is False             # nenhum residente no socket de teste
 
     @caso
     def sem_dicionarios_instalados():

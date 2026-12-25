@@ -60,6 +60,8 @@ python3 "$LIB/dicionario.py" --indexar "$IDX/indice.sqlite" || aviso "Dicionári
 uinst "$E/macbook-dicionario-residente.desktop" "$UHOME/.config/autostart/macbook-dicionario-residente.desktop"
 if [ -n "$P" ]; then
   sess systemctl --user stop macbook-dicionario >/dev/null 2>&1 || true
+  # o do autostart (código antigo) também sai: o novo só sobe se o socket estiver livre
+  for p in $(pgrep -u "$DESKTOP_USER" -f 'dicionario.py --residente' || true); do kill "$p" 2>/dev/null || true; done; sleep 0.5
   sess systemd-run --user --collect --quiet -u macbook-dicionario /usr/local/bin/macbook-dicionario --residente || true
   echo "Aplicado na sessão aberta."
 fi
